@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cadastro/Login</title>
+</head>
+<body>
+  <form id="formCadastro">
+    <input type="text" id="usuario" placeholder="Usuário" required />
+    <input type="password" id="senha" placeholder="Senha" required />
+    <button type="submit">Cadastrar</button>
+  </form>
+
+  <script>
+    const formCadastro = document.getElementById('formCadastro');
+
+    formCadastro.addEventListener('submit', function(event) {
+      event.preventDefault(); // evita o envio real para o servidor
+
+      // Aqui você faria sua lógica de cadastro (validação, envio, etc)
+
+      // Depois do cadastro realizado, exibe o alert
+      alert('Cadastro realizado com sucesso!');
+    });
+  </script>
+</body>
+</html>

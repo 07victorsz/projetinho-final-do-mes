@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cadastro - DevHub</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f7f9fc; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .container { background: #fff; padding: 30px 40px; border-radius: 8px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1); width: 320px; text-align: center; }
+    .logo { background-color: #5a3e9a; color: white; font-weight: bold; font-size: 28px; width: 50px; height: 50px; line-height: 50px; border-radius: 8px; margin: 0 auto 12px; user-select: none; }
+    .title { font-weight: bold; font-size: 22px; margin-bottom: 8px; }
+    .subtitle { color: #555; margin-bottom: 25px; font-size: 14px; }
+    input[type="text"], input[type="email"], input[type="password"] { width: 100%; padding: 10px 14px; margin-bottom: 16px; border-radius: 6px; border: 1px solid #ddd; font-size: 14px; box-sizing: border-box; transition: border-color 0.3s ease; }
+    input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus { border-color: #0069ff; outline: none; }
+    button { width: 100%; background-color: #0069ff; border: none; border-radius: 6px; padding: 12px 0; font-size: 16px; color: white; cursor: pointer; font-weight: bold; transition: background-color 0.3s ease; }
+    button:hover { background-color: #0051cc; }
+    .footer-text { margin-top: 20px; font-size: 14px; color: #555; }
+    .footer-text a { color: #0069ff; text-decoration: none; font-weight: 600; cursor: pointer; }
+    .footer-text a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">B</div>
+    <div class="title">DevHub</div>
+    <div class="subtitle">Crie sua conta e comece a codar! 🚀</div>
+    <form id="cadastroForm">
+      <input type="text" id="cadastroUsuario" placeholder="Usuário" required />
+      <input type="email" id="cadastroEmail" placeholder="E-mail" required />
+      <input type="password" id="cadastroSenha" placeholder="Senha" required />
+      <button type="submit">Cadastrar</button>
+    </form>
+    <div class="footer-text">
+      Já tem uma conta? <a href="index.html">Entre aqui</a>
+    </div>
+  </div>
+
+  <script>
+    const cadastroForm = document.getElementById("cadastroForm");
+
+    cadastroForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const usuario = document.getElementById("cadastroUsuario").value;
+      const email = document.getElementById("cadastroEmail").value;
+      const senha = document.getElementById("cadastroSenha").value;
+
+      const users = JSON.parse(localStorage.getItem("users") || "[]");
+      users.push({ usuario, email, senha });
+      localStorage.setItem("users", JSON.stringify(users));
+
+      alert("Cadastro realizado com sucesso!");
+      window.location.href = "index.html"; // vai para login
+    });
+  </script>
+</body>
+</html>

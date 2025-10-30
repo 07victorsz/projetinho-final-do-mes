@@ -6,7 +6,7 @@ CREATE TABLE usuario(
     nome VARCHAR(100),
     idade INT,
     email VARCHAR(100) UNIQUE,
-    senha VARCHAR(200)
+    senha VARCHAR(100)
 );
 
 CREATE TABLE lgs(

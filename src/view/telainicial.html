@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevHub Dashboard</title>
+    <link rel="stylesheet" href="../style/style.css" />
+
+    <style>
+      .filter-box h4 {
+        margin-top: 0;
+        font-weight: 600;
+      }
+
+      .filter-box label {
+        margin-right: 10px;
+        font-size: 14px;
+      }
+
+      .create-log-btn {
+        display: inline-block;
+        margin-top: 10px;
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        padding: 8px 14px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background 0.2s;
+      }
+
+      .create-log-btn:hover {
+        background-color: #0056b3;
+      }
+
+      /* ===== Botão de Usuários ===== */
+      .btn-usuarios {
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+        margin-left: 15px;
+      }
+
+      .btn-usuarios:hover {
+        background-color: #0056b3;
+      }
+
+      /* ===== Modal de Usuários ===== */
+      .usuarios-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+      }
+
+      .usuarios-modal-content {
+        background: #fff;
+        padding: 25px;
+        border-radius: 12px;
+        width: 440px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      }
+
+      .usuario-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+        padding: 8px 0;
+      }
+
+      .usuario-item button {
+        margin-left: 6px;
+        border: none;
+        padding: 5px 8px;
+        cursor: pointer;
+        border-radius: 5px;
+      }
+
+      .btn-editar {
+        background-color: #57cfd8;
+        color: #000;
+      }
+
+      .btn-excluir {
+        background-color: #dc3545;
+        color: #fff;
+      }
+
+      .fechar-modal {
+        float: right;
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+      }
+
+      /* ===== Paginação ===== */
+      .paginacao {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 15px;
+        gap: 10px;
+      }
+
+      .paginacao button {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background 0.3s;
+      }
+
+      .paginacao button:hover {
+        background-color: #0056b3;
+      }
+
+      .paginacao span {
+        font-weight: 600;
+      }
+
+      /* ===== Barra de busca ===== */
+      .search-box {
+        margin-bottom: 10px;
+      }
+
+      .search-box input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <div class="logo">DevHub</div>
+      <button id="darkModeToggle">Dark Mode</button>
+
+      <nav>
+        <a href="#">Dashboard</a>
+        <a href="#">Projetos</a>
+        <a href="#">Comunidade</a>
+        <a href="#">Recursos</a>
+      </nav>
+
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button id="btnUsuarios" class="btn-usuarios">👥 Usuários</button>
+        <div class="user-avatar-initial" id="userAvatarInitial">victor</div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <aside class="sidebar">
+        <div class="profile">
+          <img src="../img/image.png" alt="avatar" />
+          <h3>victor de souza</h3>
+          <p>Game Developer</p>
+        </div>
+        <div class="stats">
+          <p><b>Qtd. Logs:</b> 24</p>
+          <p><b>Total de Bugs:</b> 156</p>
+          <p><b>Horas Trabalhadas:</b> 340h</p>
+        </div>
+      </aside>
+
+      <section class="feed">
+        <div class="filter-box">
+          <h4>Filtros</h4>
+          <label><input type="checkbox" checked /> Programação</label>
+          <label><input type="checkbox" checked /> Arte 3D/2D</label>
+          <label><input type="checkbox" checked /> Sound Design</label>
+          <br />
+          <button class="create-log-btn">+ Criar Novo Log</button>
+        </div>
+
+        <div id="logs-container"></div>
+      </section>
+
+      <aside class="rightbar">
+        <h4>Atividade Recente</h4>
+        <ul id="activity"></ul>
+
+        <h4>Desenvolvedores em Destaque</h4>
+        <ul>
+          <li><img src="../img/image.png" /> victor lindo</li>
+          <li><img src="../img/image.png" /> victor lindo</li>
+        </ul>
+      </aside>
+    </main>
+
+    <div id="usuariosModal" class="usuarios-modal">
+      <div class="usuarios-modal-content">
+        <button class="fechar-modal" id="fecharUsuarios">×</button>
+        <h2>Gerenciar Usuários</h2>
+
+        <div class="search-box">
+          <input
+            type="text"
+            id="buscaUsuario"
+            placeholder="Buscar por nome ou e-mail..."
+          />
+        </div>
+
+        <div id="listaUsuarios"></div>
+
+        <div class="paginacao">
+          <button id="anterior">⬅️ Anterior</button>
+          <span id="paginaAtual">1</span>
+          <button id="proximo">Próximo ➡️</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="../app.js"></script>
+    <script>
+      const btnUsuarios = document.getElementById("btnUsuarios");
+      const modalUsuarios = document.getElementById("usuariosModal");
+      const fecharUsuarios = document.getElementById("fecharUsuarios");
+      const listaUsuarios = document.getElementById("listaUsuarios");
+      const buscaUsuario = document.getElementById("buscaUsuario");
+
+      // Paginação
+      const anterior = document.getElementById("anterior");
+      const proximo = document.getElementById("proximo");
+      const paginaAtualSpan = document.getElementById("paginaAtual");
+      let paginaAtual = 1;
+      const usuariosPorPagina = 5;
+      let termoBusca = "";
+
+      btnUsuarios.onclick = () => {
+        modalUsuarios.style.display = "flex";
+        paginaAtual = 1;
+        carregarUsuarios();
+      };
+
+      fecharUsuarios.onclick = () => (modalUsuarios.style.display = "none");
+
+      buscaUsuario.addEventListener("input", () => {
+        termoBusca = buscaUsuario.value.toLowerCase();
+        paginaAtual = 1;
+        carregarUsuarios();
+      });
+
+      function carregarUsuarios() {
+        const users = JSON.parse(localStorage.getItem("users") || "[]");
+        let filtrados = users.filter(
+          (u) =>
+            u.usuario.toLowerCase().includes(termoBusca) ||
+            u.email.toLowerCase().includes(termoBusca)
+        );
+
+        listaUsuarios.innerHTML = "";
+
+        if (filtrados.length === 0) {
+          listaUsuarios.innerHTML = "<p>Nenhum usuário encontrado.</p>";
+          return;
+        }
+
+        const inicio = (paginaAtual - 1) * usuariosPorPagina;
+        const fim = inicio + usuariosPorPagina;
+        const usuariosPaginados = filtrados.slice(inicio, fim);
+
+        usuariosPaginados.forEach((u, i) => {
+          const div = document.createElement("div");
+          div.className = "usuario-item";
+          div.innerHTML = `
+            <span><b>${u.usuario}</b> - <i>${u.email}</i></span>
+            <div>
+              <button class="btn-editar" onclick="editarUsuario(${inicio + i})">Editar</button>
+              <button class="btn-excluir" onclick="excluirUsuario(${inicio + i})">Excluir</button>
+            </div>
+          `;
+          listaUsuarios.appendChild(div);
+        });
+
+        paginaAtualSpan.textContent = paginaAtual;
+
+        anterior.disabled = paginaAtual === 1;
+        proximo.disabled = fim >= filtrados.length;
+      }
+
+      anterior.onclick = () => {
+        if (paginaAtual > 1) {
+          paginaAtual--;
+          carregarUsuarios();
+        }
+      };
+
+      proximo.onclick = () => {
+        const users = JSON.parse(localStorage.getItem("users") || "[]");
+        let filtrados = users.filter(
+          (u) =>
+            u.usuario.toLowerCase().includes(termoBusca) ||
+            u.email.toLowerCase().includes(termoBusca)
+        );
+        if (paginaAtual * usuariosPorPagina < filtrados.length) {
+          paginaAtual++;
+          carregarUsuarios();
+        }
+      };
+
+      window.editarUsuario = function (index) {
+        const users = JSON.parse(localStorage.getItem("users") || "[]");
+        const novoNome = prompt("Novo nome de usuário:", users[index].usuario);
+        if (novoNome) {
+          users[index].usuario = novoNome;
+          localStorage.setItem("users", JSON.stringify(users));
+          carregarUsuarios();
+        }
+      };
+
+      window.excluirUsuario = function (index) {
+        const users = JSON.parse(localStorage.getItem("users") || "[]");
+        if (confirm("Tem certeza que deseja excluir este usuário?")) {
+          users.splice(index, 1);
+          localStorage.setItem("users", JSON.stringify(users));
+          carregarUsuarios();
+        }
+      };
+    </script>
+    <div
+      id="mini-sidebar"
+      style="
+        position: fixed;
+        top: 60px; /* abaixo do header */
+        right: -320px; /* escondida inicialmente */
+        width: 300px;
+        height: calc(100% - 60px);
+        box-shadow: -2px 0 8px rgba(0, 0, 0, 0.2);
+        transition: right 0.3s ease;
+        padding: 20px;
+        overflow-y: auto;
+        z-index: 1000;
+        background-color: #f9f9f9; /* Adicionado para ter fundo */
+      "
+    >
+      <button
+        id="close-sidebar"
+        style="
+          background: none;
+          border: none;
+          font-size: 22px;
+          cursor: pointer;
+          position: absolute;
+          top: 10px;
+          right: 10px;
+        "
+      >
+        <i class="fas fa-times"></i>
+      </button>
+
+      <div id="sidebar-content">
+        </div>
+    </div>
+
+    <script>
+      const sidebar = document.getElementById("mini-sidebar");
+      const sidebarContent = document.getElementById("sidebar-content");
+      const closeBtn = document.getElementById("close-sidebar");
+
+      const menuItems = {
+        Dashboard: `
+          <h3>Dashboard</h3>
+          <p>Resumo geral do seu progresso, estatísticas e últimas atividades.</p>
+          <ul>
+            <li>Qtd. Logs: 24</li>
+            <li>Total de Bugs: 156</li>
+            <li>Horas Trabalhadas: 340h</li>
+          </ul>
+        `,
+        Projetos: `
+          <h3>Projetos</h3>
+          <p>Gerencie seus projetos aqui.</p>
+          <ul>
+            <li>Projeto Alpha</li>
+            <li>Projeto Beta</li>
+            <li>Projeto Gamma</li>
+          </ul>
+        `,
+        Comunidade: `
+          <h3>Comunidade</h3>
+          <p>Converse e colabore com outros desenvolvedores.</p>
+          <ul>
+            <li>Fóruns</li>
+            <li>Eventos</li>
+            <li>Grupos</li>
+          </ul>
+        `,
+        Recursos: `
+          <h3>Recursos</h3>
+          <p>Materiais e links úteis para seu desenvolvimento.</p>
+          <ul>
+            <li>Documentação</li>
+            <li>Tutoriais</li>
+            <li>APIs</li>
+          </ul>
+        `,
+      };
+
+      // Função para abrir sidebar com conteúdo correto
+      function openSidebar(section) {
+        sidebarContent.innerHTML =
+          menuItems[section] || "<p>Conteúdo não encontrado</p>";
+        sidebar.style.right = "0";
+      }
+
+      // Fechar sidebar
+      closeBtn.addEventListener("click", () => {
+        sidebar.style.right = "-320px";
+      });
+
+      // Adicionar evento nos links do header
+      document.querySelectorAll("header nav a").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          const text = link.textContent.trim();
+          openSidebar(text);
+        });
+      });
+    </script>
+
+    <div id="novoLogModal" class="usuarios-modal">
+      <div class="usuarios-modal-content">
+        <button class="fechar-modal" id="fecharNovoLog">×</button>
+        <h2>Criar Novo Log</h2>
+        <form id="novoLogForm">
+          <input
+            type="text"
+            id="tituloLog"
+            placeholder="Título do log"
+            required
+            style="
+              width: 100%;
+              padding: 8px;
+              margin-bottom: 10px;
+              border-radius: 6px;
+              border: 1px solid #ccc;
+            "
+          />
+          <select
+            id="categoriaLog"
+            required
+            style="
+              width: 100%;
+              padding: 8px;
+              margin-bottom: 10px;
+              border-radius: 6px;
+              border: 1px solid #ccc;
+            "
+          >
+            <option value="">Selecione a categoria</option>
+            <option value="Programação">Programação</option>
+            <option value="Arte 3D/2D">Arte 3D/2D</option>
+            <option value="Sound Design">Sound Design</option>
+          </select>
+          <textarea
+            id="descricaoLog"
+            placeholder="Descreva o log..."
+            rows="4"
+            required
+            style="
+              width: 100%;
+              padding: 8px;
+              border-radius: 6px;
+              border: 1px solid #ccc;
+            "
+          ></textarea>
+          <br />
+          <button
+            type="submit"
+            style="
+              margin-top: 10px;
+              background: #007bff;
+              color: white;
+              border: none;
+              padding: 10px 16px;
+              border-radius: 6px;
+              cursor: pointer;
+              font-weight: bold;
+            "
+          >
+            Salvar Log
+          </button>
+        </form>
+        </div>
+    </div>
+
+    <script>
+      const btnNovoLog = document.querySelector(".create-log-btn");
+      const novoLogModal = document.getElementById("novoLogModal");
+      const fecharNovoLog = document.getElementById("fecharNovoLog");
+      const novoLogForm = document.getElementById("novoLogForm");
+      const logsContainer = document.getElementById("logs-container");
+
+      // Abre modal
+      btnNovoLog.onclick = () => {
+        novoLogModal.style.display = "flex"; // Usa 'flex' conforme o CSS do modal
+      };
+
+      // Fechar modal
+      fecharNovoLog.onclick = () => {
+        novoLogModal.style.display = "none";
+      };
+
+      // Criar log temporário (não salva em localStorage)
+      novoLogForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const titulo = document.getElementById("tituloLog").value;
+        const categoria = document.getElementById("categoriaLog").value;
+        const descricao = document.getElementById("descricaoLog").value;
+        const usuarioLogado = JSON.parse(
+          localStorage.getItem("loggedUser") || "{}"
+        );
+
+        const novoLog = {
+          titulo,
+          categoria,
+          descricao,
+          usuario: usuarioLogado.usuario || "Anônimo",
+          data: new Date().toLocaleString("pt-BR"),
+        };
+
+        // cria o elemento visual
+        const div = document.createElement("div");
+        div.className = "log-item";
+        div.innerHTML = `
+          <h3>${novoLog.titulo}</h3>
+          <p><b>Categoria:</b> ${novoLog.categoria}</p>
+          <p>${novoLog.descricao}</p>
+          <small><b>Autor:</b> ${novoLog.usuario} | ${novoLog.data}</small>
+        `;
+
+        // adiciona ao container
+        logsContainer.prepend(div);
+
+        // fecha modal e limpa o formulário
+        novoLogModal.style.display = "none";
+        novoLogForm.reset();
+      });
+
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script>
+      const toggleButton = document.getElementById("darkModeToggle");
+      const body = document.body;
+
+      toggleButton.addEventListener("click", () => {
+        body.classList.toggle("dark-mode");
+        toggleButton.classList.toggle("dark"); 
+      });
+    </script>
+  </body>
+</html>

@@ -1,272 +1,594 @@
 body {
-        margin: 0;
-        font-family: "Segoe UI", sans-serif;
-        background-color: #f3f4f6;
-        color: #333;
-      }
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background-color: #f3f4f6;
+    color: #333;
+}
 
-      .topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: #fff;
-        padding: 15px 40px;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        position: sticky;
-        top: 0;
-        z-index: 10;
-      }
+/* ===== Top Bar & Header ===== */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #007bff; /* Azul vibrante */
+    color: white;
+    padding: 10px 20px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
 
-      .logo {
-        font-weight: bold;
-        font-size: 22px;
-      }
+.logo {
+    font-weight: bold;
+    font-size: 22px;
+}
 
-      .topbar nav a {
-        text-decoration: none;
-        color: #555;
-        margin: 0 15px;
-        font-weight: 500;
-      }
+.topbar nav a {
+    text-decoration: none;
+    color: white;
+    margin-left: 15px;
+    font-weight: 500;
+}
 
-      .topbar nav a:hover {
-        color: #007bff;
-      }
+.topbar nav a:hover {
+    text-decoration: underline;
+}
 
-      .user-avatar {
-        border-radius: 50%;
-      }
+/* Imagens com borda arredondada */
+.user-avatar,
+.log-header img,
+.comment-avatar,
+.rightbar img,
+.profile img {
+    border-radius: 50%;
+}
 
-      .main-container {
-        display: grid;
-        grid-template-columns: 20% 55% 25%;
-        gap: 30px;
-        padding: 40px 60px;
-        max-width: 1400px;
-        margin: auto;
-      }
+/* Avatar de Inicial (Log e Comentário) */
+.user-avatar-initial,
+.avatar {
+    width: 40px;
+    height: 40px;
+    background-color: #007bff;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+    cursor: default;
+    user-select: none;
+}
+.avatar {
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, #ff7e5f, #feb47b);
+    margin-right: 8px;
+    font-size: 14px;
+}
 
-      .sidebar {
-        background: #fff;
-        border-radius: 12px;
-        padding: 25px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-        height: fit-content;
-      }
+/* ===== Main Layout & Containers ===== */
+.main-container {
+    display: grid;
+    grid-template-columns: 20% 55% 25%;
+    gap: 20px;
+    padding: 30px 60px;
+    max-width: 1400px;
+    margin: auto;
+}
 
-      .profile {
-        text-align: center;
-        margin-bottom: 25px;
-      }
+/* Estilo Básico de Cards (Sidebar, Feed, Rightbar, Log) */
+.sidebar,
+.rightbar,
+.feed,
+.log,
+.log-item {
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
 
-      .profile img {
-        border-radius: 50%;
-        margin-bottom: 10px;
-      }
+.sidebar,
+.rightbar {
+    background: #f9f9f9;
+    padding: 15px;
+    height: fit-content;
+}
 
-      .stats p {
-        margin: 8px 0;
-      }
+.feed {
+    background: #fff;
+    padding: 25px;
+}
 
-      .filters {
-        margin-top: 25px;
-      }
+/* ===== Sidebar Profile and Filters ===== */
+.profile {
+    text-align: center;
+    margin-bottom: 20px;
+}
 
-      .filters h4 {
-        margin-bottom: 12px;
-        font-size: 16px;
-      }
+.profile img {
+    margin-bottom: 10px;
+}
 
-      .feed {
-        background: #fff;
-        border-radius: 12px;
-        padding: 30px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-      }
+.stats p {
+    margin: 5px 0;
+}
 
-      .feed .filters {
-        margin-bottom: 25px;
-        padding: 15px 20px;
-        background: #fafafa;
-        border-radius: 10px;
-        border: 1px solid #ddd;
-      }
+.filters {
+    margin-top: 20px;
+}
 
-      .feed .filters label {
-        display: block;
-        margin: 6px 0;
-        cursor: pointer;
-      }
+.filters h4 {
+    margin-bottom: 10px;
+}
 
-      .feed .filters input {
-        margin-right: 8px;
-      }
+/* ===== Logs (Feed) ===== */
+#logs-container {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
 
-      #new-log-btn {
-        display: block;
-        background: #007bff;
-        color: #fff;
-        border: none;
-        border-radius: 8px;
-        padding: 12px 20px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: 0.3s;
-        margin-bottom: 25px;
-      }
+.log,
+.log-item {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
 
-      #new-log-btn:hover {
-        background: #0056b3;
-      }
+.log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
 
-      .log {
-        background: #fafafa;
-        border-radius: 10px;
-        border: 1px solid #ddd;
-        padding: 25px;
-        margin-top: 30px;
-      }
+.log-header img {
+    width: 45px;
+    height: 45px;
+    margin-right: 10px;
+}
 
-      .log-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
+.log-info {
+    display: flex;
+    align-items: center;
+}
 
-      .log-header img {
-        border-radius: 50%;
-        width: 50px;
-        height: 50px;
-        margin-right: 12px;
-      }
+.meta small,
+.log-item small,
+.comment-content small {
+    color: #777;
+}
 
-      .log-info {
-        display: flex;
-        align-items: center;
-      }
+.category {
+    background: #e0f2ff;
+    color: #007bff;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
 
-      .meta small {
-        color: #777;
-      }
+.log h3,
+.log-item h3 {
+    margin: 10px 0 5px;
+    color: #007bff;
+}
 
-      .category {
-        background: #e0f2ff;
-        color: #007bff;
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: bold;
-      }
+/* ===== Botões e Rodapé do Log ===== */
+.log-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 15px;
+}
 
-      .log h3 {
-        margin: 15px 0 10px;
-      }
+#new-log-btn {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: bold;
+}
 
-      .log-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-top: 20px;
-      }
+.btn,
+.logs-paginacao button,
+#new-log-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
 
-      .btn {
-        background: none;
-        border: none;
-        color: #555;
-        cursor: pointer;
-        font-size: 15px;
-        margin-right: 10px;
-        transition: 0.2s;
-      }
+.btn {
+    color: #555;
+    font-size: 15px;
+    margin-right: 8px;
+    border-radius: 6px;
+    padding: 6px 12px;
+    transition: all 0.2s;
+}
 
-      .btn:hover {
-        color: #007bff;
-      }
+.btn:hover {
+    color: #007bff;
+    opacity: 0.9;
+}
 
-      .comment-box {
-        display: flex;
-        margin-top: 12px;
-        gap: 10px;
-      }
+/* ===== Comentários ===== */
+.comment-section {
+    margin-top: 15px;
+    border-top: 1px solid #eee;
+    padding-top: 10px;
+}
 
-      .comment-box input {
-        flex: 1;
-        padding: 8px;
-        border-radius: 6px;
-        border: 1px solid #ccc;
-      }
+.comment-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
 
-      .comments-section {
-        margin-top: 15px;
-      }
+.comment-box input[type="text"],
+.comment-input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
 
-      .comments-list p.comment {
-        background: #e9ecef;
-        padding: 8px 10px;
-        border-radius: 8px;
-        margin-bottom: 8px;
-      }
+.comment-box button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-weight: 600;
+}
 
-      .rightbar {
-        background: #fff;
-        border-radius: 12px;
-        padding: 25px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-        height: fit-content;
-      }
+.comment-box button:hover,
+.logs-paginacao button:hover {
+    background-color: #0056b3;
+}
 
-      .rightbar h4 {
-        margin-bottom: 12px;
-      }
+.comment-list {
+    margin-top: 12px;
+    border-top: 1px solid #eee;
+    padding-top: 10px;
+}
 
-      .rightbar ul {
-        list-style: none;
-        padding: 0;
-        margin: 0 0 20px;
-      }
+.comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    background: #f4f5f7;
+    padding: 8px 10px;
+    border-radius: 8px;
+}
 
-      .rightbar li {
-        display: flex;
-        align-items: center;
-        margin: 12px 0;
-        gap: 10px;
-      }
+.comment-content p {
+    margin: 4px 0;
+}
 
-      .rightbar img {
-        border-radius: 50%;
-      }
+.delete-comment {
+    background: #ff4d4d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    align-self: center;
+    margin-left: 10px;
+    transition: background 0.3s ease;
+}
 
-      @media (max-width: 1000px) {
-        .main-container {
-          grid-template-columns: 1fr;
-          padding: 20px;
-        }
+.delete-comment:hover {
+    background: #ce7c7c;
+}
 
-        .sidebar,
-        .rightbar {
-          order: 2;
-        }
+/* ===== Right Bar & Mini Bar ===== */
+.rightbar ul {
+    list-style: none;
+    padding: 0;
+}
 
-        .feed {
-          order: 1;
-        }
-      }
+.rightbar li {
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+    gap: 8px;
+}
 
-      .feed .filters-options {
-        display: flex;
-        align-items: center;
-        gap: 25px;
-        flex-wrap: wrap;
-      }
+.mini-bar {
+    background: #f0f4f8;
+}
 
-      .feed .filters-options label {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        cursor: pointer;
-        margin: 0;
-      }
+.mini-bar h3 {
+    margin-top: 0;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+.mini-bar ul {
+    padding-left: 15px;
+}
+.mini-bar li {
+    margin-bottom: 6px;
+}
 
-      .feed .filters-options input[type="checkbox"] {
-        margin: 0;
-      }
+/* ===== Paginação ===== */
+.logs-paginacao {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10px;
+    gap: 10px;
+}
+
+.logs-paginacao button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-weight: 600;
+}
+
+/* ===== Mini Sidebar (Menu Lateral) ===== */
+#mini-sidebar {
+    position: fixed;
+    top: 60px; /* abaixo do header */
+    right: -300px; /* escondida inicialmente */
+    width: 280px;
+    height: calc(100% - 60px);
+    background: #fff;
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2);
+    transition: right 0.3s ease;
+    padding: 15px;
+    overflow-y: auto;
+    border-radius: 8px 0 0 8px;
+    font-family: Arial, sans-serif;
+}
+
+#mini-sidebar h3 {
+    margin-top: 0;
+    color: #007bff;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+#mini-sidebar ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+#mini-sidebar ul li {
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+#close-sidebar {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+/* ===== Modal de Usuários ===== */
+.usuarios-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.3);
+    justify-content: center;
+    align-items: center;
+}
+
+.usuarios-modal-content {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    width: 400px;
+}
+
+.usuarios-modal-content h3 {
+    margin-top: 0;
+    font-size: 16px;
+}
+
+.fechar-modal {
+    float: right;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.usuario-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.usuario-item button {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 3px 6px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 4px;
+}
+
+/* ===== Dark Mode Toggle Button ===== */
+#darkModeToggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 10px 18px;
+    background: linear-gradient(145deg, #4a90e2, #3572b0);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+#darkModeToggle i {
+    font-size: 16px;
+    transition: transform 0.3s ease;
+}
+
+#darkModeToggle:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+}
+
+#darkModeToggle.dark {
+    background: linear-gradient(145deg, #222, #555);
+}
+
+#darkModeToggle.dark i {
+    transform: rotate(180deg);
+}
+
+/* ===== Dark Mode Global (Combinado) ===== */
+body.dark-mode {
+    background-color: #121212 !important;
+    color: #e0e0e0 !important;
+    transition: all 0.3s ease;
+}
+
+body.dark-mode .topbar,
+body.dark-mode .sidebar,
+body.dark-mode .rightbar,
+body.dark-mode .feed,
+body.dark-mode .log,
+body.dark-mode #mini-sidebar,
+body.dark-mode .usuarios-modal-content {
+    background-color: #1f1f2f !important;
+    color: #e0e0e0 !important;
+    transition: background 0.3s, color 0.3s;
+}
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+    background-color: #2c2c3e !important;
+    color: #e0e0e0 !important;
+    border: 1px solid #555 !important;
+}
+
+body.dark-mode button,
+body.dark-mode .btn,
+body.dark-mode .create-log-btn,
+body.dark-mode .paginacao button {
+    background-color: #4a90e2 !important;
+    color: #fff !important;
+    transition: all 0.2s ease;
+}
+
+body.dark-mode button:hover,
+body.dark-mode .btn:hover,
+body.dark-mode .create-log-btn:hover,
+body.dark-mode .paginacao button:hover {
+    background-color: #3572b0 !important;
+}
+
+/* Scrollbars Dark Mode */
+body.dark-mode::-webkit-scrollbar {
+    width: 8px;
+}
+body.dark-mode::-webkit-scrollbar-thumb {
+    background-color: #555;
+    border-radius: 4px;
+}
+body.dark-mode::-webkit-scrollbar-track {
+    background-color: #1f1f2f;
+}
+
+/* Light Mode (Combinado) - Menos regras necessárias aqui */
+body.light-mode {
+    background-color: #f5f5f5;
+    color: #222;
+}
+
+body.light-mode .topbar,
+body.light-mode .sidebar,
+body.light-mode .rightbar,
+body.light-mode .feed,
+body.light-mode .log,
+body.light-mode .usuarios-modal-content,
+body.light-mode #mini-sidebar {
+    background-color: #fff;
+    color: #222;
+}
+
+body.light-mode input,
+body.light-mode select,
+body.light-mode textarea {
+    background-color: #fff;
+    color: #222;
+    border: 1px solid #ccc;
+}
+
+body.light-mode button,
+body.light-mode .btn-usuarios,
+body.light-mode .create-log-btn,
+body.light-mode .paginacao button {
+    background-color: #007bff;
+    color: #fff;
+}
+
+body.light-mode button:hover,
+body.light-mode .btn-usuarios:hover,
+body.light-mode .create-log-btn:hover,
+body.light-mode .paginacao button:hover {
+    background-color: #0056b3;
+}
+
+/* Scrollbars Light Mode */
+body.light-mode::-webkit-scrollbar {
+    width: 8px;
+}
+body.light-mode::-webkit-scrollbar-thumb {
+    background-color: #aaa;
+    border-radius: 4px;
+}
+body.light-mode::-webkit-scrollbar-track {
+    background-color: #eee;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1000px) {
+    .main-container {
+        grid-template-columns: 1fr;
+    }
+    .sidebar,
+    .rightbar {
+        order: 2;
+    }
+    .feed {
+        order: 1;
+    }
+}

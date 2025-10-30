@@ -1,220 +1,386 @@
-let logs = JSON.parse(localStorage.getItem("logs")) || [];
-const logsContainer = document.getElementById("logs-container");
-const statsLogs = document.getElementById("stats-logs");
-const statsBugs = document.getElementById("stats-bugs");
-const statsHours = document.getElementById("stats-hours");
-const activityList = document.getElementById("activity");
-const filtersCheckboxes = document.querySelectorAll(".filter");
-const newLogBtn = document.getElementById("new-log-btn");
+const logs = [
+  {
+    nome: "victor lindo",
+    avatar: "../img/image.png",
+    categoria: "Programação",
+    tempo: "2 horas atrás",
+    titulo: "Sistema de Inventário Implementado",
+    descricao:
+      "Finalizei a implementação do sistema de inventário do jogo. Agora os jogadores podem coletar, organizar e usar itens de forma intuitiva.",
+    horas: 8,
+    linhas: 245,
+    bugs: 12,
+    curtidas: 24,
+    comentarios: 8,
+  },
+  {
+    nome: "victor lindo",
+    avatar: "../img/image.png",
+    categoria: "Arte 3D",
+    tempo: "5 horas atrás",
+    titulo: "Modelagem de Personagens Concluída",
+    descricao:
+      "Terminei a modelagem dos personagens principais. Agora partindo para as animações e rigging.",
+    horas: 12,
+    linhas: 0,
+    bugs: 3,
+    curtidas: 19,
+    comentarios: 5,
+  },
+];
 
-// Perfil
-const profileModal = document.getElementById("profile-modal");
-const editName = document.getElementById("edit-name");
-const editRole = document.getElementById("edit-role");
-const editAvatar = document.getElementById("edit-avatar");
-const saveProfile = document.getElementById("save-profile");
-const closeModal = document.getElementById("close-modal");
-const profileAvatar = document.getElementById("profile-avatar");
-const profileName = document.getElementById("profile-name");
-const profileRole = document.getElementById("profile-role");
-const userAvatarBtn = document.getElementById("userAvatarBtn");
+window.onload = () => {
+  const container = document.getElementById("logs-container");
+  const activity = document.getElementById("activity");
 
-let profile = JSON.parse(localStorage.getItem("profile")) || {
-  name: "João Silva",
-  role: "Game Developer",
-  avatar: "https://i.pravatar.cc/80?img=3"
-};
-
-// Filtros
-let selectedFilters = new Set(["Programação", "Arte 3D", "Sound Design"]);
-
-// === Atualiza estatísticas ===
-function updateStats() {
-  statsLogs.textContent = logs.length;
-  const bugsCount = logs.reduce((acc, l) => acc + l.bugs, 0);
-  statsBugs.textContent = bugsCount;
-  statsHours.textContent = logs.reduce((acc, l) => acc + l.horas, 0) + "h";
-}
-
-// === Renderiza logs ===
-function renderLogs() {
-  logsContainer.innerHTML = "";
-  const filtered = logs.filter(l => selectedFilters.has(l.categoria));
-  if (filtered.length === 0) {
-    logsContainer.innerHTML = "<p>Nenhum log encontrado.</p>";
-    return;
-  }
-
-  filtered.forEach(log => {
-    const el = document.createElement("div");
-    el.className = "log";
-    el.innerHTML = `
+  logs.forEach((log) => {
+    const div = document.createElement("div");
+    div.className = "log";
+    div.innerHTML = `
       <div class="log-header">
         <div class="log-info">
           <img src="${log.avatar}" alt="avatar">
-          <div><b>${log.nome}</b><br><small>${log.data}</small></div>
+          <div class="meta">
+            <b>${log.nome}</b><br>
+            <small>${log.tempo}</small>
+          </div>
         </div>
-        <div class="category">${log.categoria}</div>
+        <span class="category">${log.categoria}</span>
       </div>
+
       <h3>${log.titulo}</h3>
       <p>${log.descricao}</p>
       <p>⏱️ ${log.horas}h • 💻 ${log.linhas} linhas • 🐞 ${log.bugs} bugs corrigidos</p>
+
       <div class="log-footer">
-        <button class="btn like-btn" data-id="${log.id}">👍 ${log.likes}</button>
-        <button class="btn comment-toggle" data-id="${log.id}">💬 ${log.comentarios.length}</button>
-      </div>
-      <div class="comments-section" id="comments-${log.id}" style="display:none;">
-        <div class="comments-list">
-          ${log.comentarios.map(c=>`<p class="comment">💬 ${c}</p>`).join("")}
-        </div>
-        <div class="comment-box">
-          <input type="text" placeholder="Escreva um comentário..." id="input-${log.id}">
-          <button class="btn send-comment" data-id="${log.id}">Enviar</button>
+        <div>
+          <button class="btn like-btn">👍 ${log.curtidas}</button>
+          <button class="btn comment-btn">💬 ${log.comentarios}</button>
         </div>
       </div>
-    `;
-    logsContainer.appendChild(el);
+
+      <div class="comment-box">
+        <input type="text" placeholder="Escreva um comentário...">
+        <button class="btn">Enviar</button>
+      </div>
+          `;
+
+    container.appendChild(div);
+
+    const likeBtn = div.querySelector(".like-btn");
+    const commentBtn = div.querySelector(".comment-btn");
+    const commentBox = div.querySelector(".comment-box");
+
+    likeBtn.addEventListener("click", () => {
+      log.curtidas++;
+      likeBtn.innerHTML = `👍 ${log.curtidas}`;
+    });
+
+    commentBtn.addEventListener("click", () => {
+      commentBox.style.display =
+        commentBox.style.display === "none" ? "flex" : "none";
+    });
+
+    const li = document.createElement("li");
+    li.innerHTML = `<img src="${log.avatar}" width="30"> ${log.nome} criou um novo log`;
+    activity.appendChild(li);
   });
-
-  addListeners();
-}
-
-// === Adiciona eventos nos logs ===
-function addListeners() {
-  document.querySelectorAll(".like-btn").forEach(btn => {
-    btn.onclick = () => {
-      const id = btn.dataset.id;
-      const log = logs.find(l => l.id == id);
-      log.likes++;
-      saveLogs();
-      renderLogs();
-      addActivity(`Curtiu o log "${log.titulo}"`);
-    };
-  });
-
-  document.querySelectorAll(".comment-toggle").forEach(btn => {
-    btn.onclick = () => {
-      const section = document.getElementById(`comments-${btn.dataset.id}`);
-      section.style.display = section.style.display === "none" ? "block" : "none";
-    };
-  });
-
-  document.querySelectorAll(".send-comment").forEach(btn => {
-    btn.onclick = () => {
-      const id = btn.dataset.id;
-      const input = document.getElementById(`input-${id}`);
-      const text = input.value.trim();
-      if (!text) return;
-      const log = logs.find(l => l.id == id);
-      log.comentarios.push(text);
-      saveLogs();
-      renderLogs();
-      addActivity(`Comentou no log "${log.titulo}"`);
-    };
-  });
-}
-
-// === Criação de novo log ===
-newLogBtn.onclick = () => {
-  const categoria = prompt("Categoria (Programação, Arte 3D, Sound Design):");
-  if (!["Programação", "Arte 3D", "Sound Design"].includes(categoria)) return alert("Categoria inválida!");
-  const titulo = prompt("Título do log:");
-  const descricao = prompt("Descrição:");
-  const horas = parseInt(prompt("Horas trabalhadas:")) || 0;
-  const linhas = parseInt(prompt("Linhas de código:")) || 0;
-  const bugs = parseInt(prompt("Bugs corrigidos:")) || 0;
-
-  const log = {
-    id: Date.now(),
-    nome: profile.name,
-    avatar: profile.avatar,
-    categoria,
-    titulo,
-    descricao,
-    horas,
-    linhas,
-    bugs,
-    likes: 0,
-    comentarios: [],
-    data: new Date().toLocaleString()
-  };
-  logs.unshift(log);
-  saveLogs();
-  renderLogs();
-  updateStats();
-  addActivity(`Criou um novo log: "${titulo}"`);
 };
 
-// === Atividade recente ===
-function addActivity(text) {
-  const li = document.createElement("li");
-  li.textContent = `${new Date().toLocaleTimeString()} - ${text}`;
-  activityList.prepend(li);
-}
+const express = require('express');
+const mysql = require('mysql2/promise');
+const app = express();
 
-// === Salvar no localStorage ===
-function saveLogs() {
-  localStorage.setItem("logs", JSON.stringify(logs));
-}
-function saveProfile() {
-  localStorage.setItem("profile", JSON.stringify(profile));
-}
+const dbConfig = {
+  host: 'localhost',
+  user: 'seu_usuario',
+  password: 'sua_senha',
+  database: 'senai',
+};
 
-// === Filtros ===
-filtersCheckboxes.forEach(cb => {
-  cb.onchange = () => {
-    selectedFilters = new Set(Array.from(filtersCheckboxes).filter(c => c.checked).map(c => c.value));
-    renderLogs();
-  };
+app.delete('/curtir/:userId/:logId', async (req, res) => {
+  const { userId, logId } = req.params;
+
+  let connection;
+
+  try {
+    connection = await mysql.createConnection(dbConfig);
+
+    // Deleta a curtida com base no user_id e log_id
+    const [result] = await connection.execute(
+      'DELETE FROM `like` WHERE user_id = ? AND log_id = ?',
+      [userId, logId]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'Curtir não encontrada para este usuário e log.' });
+    }
+
+    res.status(200).json({ message: 'Curtir deletada com sucesso!' });
+  } catch (error) {
+    res.status(500).json({ message: 'Erro ao deletar a curtida.', error: error.message });
+  } finally {
+    if (connection) {
+      await connection.end();
+    }
+  }
 });
+  
+app.listen(3000, () => {
+  console.log('Servidor rodando na porta 3000');
+});
+logs.forEach((log, index) => {
+  const div = document.createElement("div");
+  div.className = "log";
+  div.innerHTML = `
+    <div class="log-header">
+      <div class="log-info">
+        <img src="../img/image.png=${log.usuario}" alt="avatar" style="border-radius:50%; width:45px; height:45px; margin-right:10px;">
+        <div>
+          <strong>${log.usuario}</strong><br>
+          <small>${log.data}</small>
+        </div>
+      </div>
+      <span class="category">${log.categoria}</span>
+    </div>
+    <h3>${log.titulo}</h3>
+    <p>${log.descricao}</p>
 
-// === Perfil ===
-function loadProfile() {
-  profileName.textContent = profile.name;
-  profileRole.textContent = profile.role;
-  profileAvatar.src = profile.avatar;
-  userAvatarBtn.src = profile.avatar;
-}
-loadProfile();
+    <!-- Área de comentários -->
+    <div class="comentarios-container" id="comentarios-${index}" style="margin-top:15px; border-top:1px solid #ddd; padding-top:10px;">
+      <form class="comentario-form" data-index="${index}" style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" placeholder="Escreva um comentário..." required style="flex:1; padding:6px 10px; border-radius:6px; border:1px solid #ccc;">
+        <button type="submit" style="background:#28a745; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">Enviar</button>
+      </form>
+      <div class="comentarios-lista" id="comentarios-lista-${index}"></div>
+    </div>
+  `;
+  logsContainer.appendChild(div);
 
-// Abrir modal
-profileAvatar.onclick = () => openProfileModal();
-userAvatarBtn.onclick = () => openProfileModal();
+  // Carregar comentários deste log
+  const comentarios = JSON.parse(localStorage.getItem("comentarios") || "[]");
+  const comentariosDoLog = comentarios.filter(c => c.logIndex === index);
+  const comentariosLista = div.querySelector(`#comentarios-lista-${index}`);
+  comentariosDoLog.forEach(c => {
+    
 
-function openProfileModal() {
-  profileModal.classList.remove("hidden");
-  editName.value = profile.name;
-  editRole.value = profile.role;
-  editAvatar.value = profile.avatar;
-}
+    // Botão excluir comentário
+    cDiv.querySelector(".excluir-comentario").onclick = () => {
+      const indexComentario = comentarios.findIndex(item => item.id === c.id);
+      comentarios.splice(indexComentario, 1);
+      localStorage.setItem("comentarios", JSON.stringify(comentarios));
+      carregarLogs(); // recarrega tudo
+      
+    };
+  });
 
-// Salvar perfil
-saveProfile.onclick = () => {
-  profile.name = editName.value.trim() || profile.name;
-  profile.role = editRole.value.trim() || profile.role;
-  profile.avatar = editAvatar.value.trim() || profile.avatar;
-  saveProfile();
-  loadProfile();
-  profileModal.classList.add("hidden");
-};
-
-// Fechar modal
-closeModal.onclick = () => profileModal.classList.add("hidden");
-
-// === Navegação SPA ===
-const sections = document.querySelectorAll(".section");
-const navLinks = document.querySelectorAll(".nav-link");
-
-navLinks.forEach(link => {
-  link.onclick = e => {
+  // Evento de envio de comentário
+  const formComentario = div.querySelector(".comentario-form");
+  formComentario.addEventListener("submit", e => {
     e.preventDefault();
-    navLinks.forEach(l => l.classList.remove("active"));
-    link.classList.add("active");
-    sections.forEach(sec => sec.classList.add("hidden"));
-    document.getElementById(link.dataset.section).classList.remove("hidden");
-  };
+    const input = formComentario.querySelector("input");
+    const texto = input.value.trim();
+    if (!texto) return;
+
+    const usuarioLogado = JSON.parse(localStorage.getItem("loggedUser") || "{}");
+    const novoComentario = {
+      id: Date.now(), // ID único
+      logIndex: index,
+      usuario: usuarioLogado.usuario || "Anônimo",
+      texto
+    };
+
+    const todosComentarios = JSON.parse(localStorage.getItem("comentarios") || "[]");
+    todosComentarios.push(novoComentario);
+    localStorage.setItem("comentarios", JSON.stringify(todosComentarios));
+    input.value = "";
+    carregarLogs(); // recarrega tudo
+  });
+});
+// Seleciona os links da navbar e a área principal
+const navLinks1= document.querySelectorAll("header nav a");
+const feed2 = document.querySelector(".feed");
+
+// Função para mudar o conteúdo da feed
+function mudarFeed(secao) {
+  feed.innerHTML = ""; // limpa o conteúdo atual
+
+  switch (secao) {
+    case "Dashboard":
+      feed.innerHTML = "<h2>Bem-vindo ao Dashboard!</h2><p>Veja seus logs recentes abaixo.</p>";
+      renderLogs(); // renderiza os logs novamente
+      break;
+    case "Projetos":
+      feed.innerHTML = "<h2>Projetos</h2><p>Aqui você pode ver todos os seus projetos em andamento.</p>";
+      break;
+    case "Comunidade":
+      feed.innerHTML = "<h2>Comunidade</h2><p>Veja posts e interaja com outros desenvolvedores.</p>";
+      break;
+    case "Recursos":
+      feed.innerHTML = "<h2>Recursos</h2><p>Acesse tutoriais, ferramentas e materiais úteis.</p>";
+      break;
+    default:
+      feed.innerHTML = "<h2>Seção não encontrada</h2>";
+  }
+}
+
+// Adiciona evento de clique a cada link
+navLinks.forEach(link => {
+  link.addEventListener("click", e => {
+    e.preventDefault(); // previne o comportamento padrão do <a>
+    mudarFeed(link.textContent); // muda o feed de acordo com o texto do link
+  });
 });
 
-// === Inicialização ===
-renderLogs();
-updateStats();
+// Inicializa com Dashboard
+window.onload = () => {
+  mudarFeed("Dashboard");
+};
+// Seleciona os links da navbar e o feed
+const navLinks = document.querySelectorAll("header nav a");
+const feed = document.querySelector(".feed");
+
+// Cria a mini barra (modal lateral)
+const miniBar = document.createElement("div");
+miniBar.className = "mini-bar";
+miniBar.style.cssText = `
+  position: absolute;
+  right: 20px;
+  top: 60px;
+  width: 300px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 15px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  display: none;
+  z-index: 100;
+`;
+document.body.appendChild(miniBar);
+
+// Função para abrir a mini barra
+function abrirMiniBar(secao) {
+  let conteudo = "";
+  switch (secao) {
+    case "Projetos":
+      conteudo = `
+        <h3>Meus Projetos</h3>
+        <ul>
+          <li>Jogo Plataforma 2D</li>
+          <li>App DevHub</li>
+          <li>Portfolio Online</li>
+        </ul>`;
+      break;
+    case "Comunidade":
+      conteudo = `
+        <h3>Posts da Comunidade</h3>
+        <ul>
+          <li>Maria: Como resolver bug no Unity?</li>
+          <li>Carlos: Novos assets gratuitos!</li>
+        </ul>`;
+      break;
+    case "Recursos":
+      conteudo = `
+        <h3>Recursos</h3>
+        <ul>
+          <li>Tutoriais de Game Dev</li>
+          <li>Plugins Úteis</li>
+          <li>Ferramentas Grátis</li>
+        </ul>`;
+      break;
+    default:
+      conteudo = "<p>Seção não encontrada</p>";
+  }
+
+  miniBar.innerHTML = `
+    <button id="fecharMiniBar" style="float:right; background:#dc3545; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">X</button>
+    ${conteudo}
+  `;
+  miniBar.style.display = "block";
+
+  document.getElementById("fecharMiniBar").onclick = () => {
+    miniBar.style.display = "none";
+  };
+}
+
+// Adiciona eventos aos links
+navLinks.forEach(link => {
+  link.addEventListener("click", e => {
+    e.preventDefault();
+    abrirMiniBar(link.textContent);
+  });
+});
+
+const loggedUser = JSON.parse(localStorage.getItem("loggedUser") || "{}");
+const userAvatar = document.getElementById("userAvatarInitial");
+
+if(loggedUser.usuario){
+  userAvatar.textContent = loggedUser.usuario.charAt(0).toUpperCase();
+} else {
+  userAvatar.textContent = "v"; // letra padrão se não estiver logado
+}
+const logsPorPagina = 5;
+let paginaLogs = 1;
+
+const logAnterior = document.getElementById("logAnterior");
+const logProximo = document.getElementById("logProximo");
+const paginaLogAtual = document.getElementById("paginaLogAtual");
+
+function carregarLogs() {
+  const logs = JSON.parse(localStorage.getItem("logs") || "[]");
+  logsContainer.innerHTML = "";
+
+  if (logs.length === 0) {
+    logsContainer.innerHTML = "<p>Nenhum log criado ainda.</p>";
+    paginaLogAtual.textContent = "0";
+    return;
+  }
+
+  const inicio = (paginaLogs - 1) * logsPorPagina;
+  const fim = inicio + logsPorPagina;
+  const logsPaginados = logs.slice(inicio, fim);
+
+  logsPaginados.forEach((log) => {
+    const div = document.createElement("div");
+    div.className = "log";
+    div.innerHTML = `
+      <div class="log-header">
+        <div class="log-info">
+          <img src="../img/image.png=${log.usuario}" alt="avatar">
+          <div>
+            <strong>${log.usuario}</strong><br>
+            <small>${log.data}</small>
+          </div>
+        </div>
+        <span class="category">${log.categoria}</span>
+      </div>
+      <h3>${log.titulo}</h3>
+      <p>${log.descricao}</p>
+    `;
+    logsContainer.appendChild(div);
+  });
+
+  paginaLogAtual.textContent = paginaLogs;
+
+  logAnterior.disabled = paginaLogs === 1;
+  logProximo.disabled = fim >= logs.length;
+}
+
+// Eventos dos botões
+logAnterior.onclick = () => {
+  if (paginaLogs > 1) {
+    paginaLogs--;
+    carregarLogs();
+  }
+};
+
+logProximo.onclick = () => {
+  const logs = JSON.parse(localStorage.getItem("logs") || "[]");
+  if (paginaLogs * logsPorPagina < logs.length) {
+    paginaLogs++;
+    carregarLogs();
+  }
+};
+  
+
+
+  
